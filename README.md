@@ -22,7 +22,6 @@
 
 - **Clé USB** : Minimum 10 GB d'espace libre
 - **Ordinateur Windows** : Avec accès à Internet
-- **Clé physique** : Pour accéder au serveur/rack
 
 ### Logiciels requis
 
