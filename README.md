@@ -1,102 +1,130 @@
-# Guide de mise à jour HP ProLiant DL380p Gen8
+# Guide de mise à jour du firmware
 
-## Table des matières
-
-- [Introduction](#introduction)
-- [Prérequis](#prérequis)
-- [Sauvegarde et préparation](#sauvegarde-et-préparation)
-- [Mise à jour du firmware iLO](#mise-à-jour-du-firmware-ilo)
-- [Mise à jour du BIOS/UEFI](#mise-à-jour-du-biosuefi)
-- [Dépannage](#dépannage)
-- [Ressources utiles](#ressources-utiles)
+> **Outil utilisé :** HPE Service Pack for ProLiant (SPP) + HP Smart Update Manager (SUM)  
+> **Serveur cible :** HP ProLiant DL360 G7 ou autre selon le SPP choisi
 
 ---
 
-## Introduction
-
 ## Prérequis
+ 
+- Une clé USB d'au moins **8 Go** (FAT32)
+- Le bon fichier **SPP ISO** dans le dossier `SPP/` (voir tableau ci-dessous)
+- L'outil **`bootkey.exe`** fourni dans le dossier `files/`
 
-### Matériel nécessaire
+### Compatibilité SPP / Génération serveur
+ 
+| Génération HP | SPP recommandé | Remarque |
+|---------------|---------------|----------|
+| Gen 7 (G7) | SPP 2015.10 ou antérieur | Les SPP post-2016 ne supportent plus le G7 |
+| Gen 8 (G8) | SPP 2017.x ou antérieur | |
+| Gen 9 (G9) | SPP 2018.x ou antérieur | |
+| Gen 10+ | SPP récent (2020+) | Téléchargeable sur support.hpe.com |
 
-#### ⚠️ Matériel obligatoire
 
-- **Clé USB** : Minimum 10 GB d'espace libre
-- **Ordinateur Windows** : Avec accès à Internet
+---
 
-### Logiciels requis
+## Étape 1 — Créer la clé USB bootable avec bootkey.exe
+ 
+1. Brancher la clé USB sur le PC Windows
+2. Ouvrir le dossier `files/` et lancer **`bootkey.exe`**
+3. Sélectionner le fichier `.iso` depuis le dossier `SPP/`
+4. Sélectionner la clé USB comme destination
+5. Cliquer sur **Create** et attendre la fin de l'opération
 
-### Informations système
+> **Alternative :** Vous pouvez aussi utiliser **Rufus** en mode `DD Image` pour écrire l'ISO sur la clé.
+ 
+---
 
-## Sauvegarde et préparation
+## Étape 2 — Démarrer le serveur sur la clé USB
 
-### Sauvegarde de la configuration actuelle
+Au démarrage du serveur HP ProLiant, appuyez sur **F11** pour accéder au menu de boot.
 
-### Vérification de la compatibilité
+![Écran POST HP ProLiant — appuyer sur F11](images/6.jpg)
 
-### Préparation de l'environnement
+Sélectionnez votre clé USB dans la liste des périphériques de démarrage.
 
-## Mise à jour du firmware iLO
+---
 
-### Vérification de la version actuelle
+## Erreur possible : "Could not find kernel image: vesamenu.c32"
 
-### Téléchargement du firmware
+Si vous voyez cet écran après le boot sur la clé USB, c'est que la clé n'a **pas été correctement créée** (ex : Rufus en mode ISO au lieu de DD, ou écriture incomplète).
 
-### Procédure de mise à jour
+![Erreur boot USB — vesamenu.c32 introuvable](images/1.jpg)
 
-### Redémarrage et validation
+**Solution :** Recréer la clé USB en utilisant **HPE USB Key Utility** ou **Rufus en mode DD Image**.
 
-## Mise à jour du BIOS/UEFI
+---
 
-### Vérification de la version actuelle
+## Étape 3 — Lancement du SPP : analyse du système
 
-### Téléchargement du BIOS
+Lorsque la clé démarre correctement, le SPP se charge et affiche l'écran suivant pendant l'analyse matérielle du serveur.
 
-### Procédure de mise à jour
+![SPP — "Please wait, analyzing system..."](images/2.jpg)
 
-### Configuration post-mise à jour
+Patientez quelques minutes, l'analyse est automatique.
 
-## Mise à jour des contrôleurs de stockage
+---
 
-### Smart Array Controller
+## Étape 4 — HP Smart Update Manager : Step 1 — Inventory
 
-### Identification des contrôleurs
+Une fois l'analyse terminée, l'interface graphique **HP Smart Update Manager (SUM)** s'ouvre.
 
-### Procédure de mise à jour
+À l'étape **Step 1 — Inventory**, le SUM répertorie tous les composants du serveur et les compare avec les mises à jour disponibles dans le SPP.
 
-## Mise à jour des firmwares réseau
+![HP SUM — Step 1 Inventory en cours](images/3.jpg)
 
-### Cartes réseau embarquées
+La barre de progression indique l'avancement (ex: 380/1058 composants analysés). Patientez jusqu'à la fin.
 
-### Cartes réseau additionnelles
+---
 
-## Mise à jour des autres composants
+## Étape 5 — Step 2 — Review (Validation)
 
-### Contrôleurs SAS/SATA
+Après l'inventaire, le SUM présente la liste des composants à mettre à jour. Vous pouvez décocher des éléments si nécessaire.
 
-### Modules d'alimentation
+> Cliquez sur **Deploy** pour lancer l'installation.
 
-### Autres périphériques
+---
 
-## Vérification post-mise à jour
+## Étape 6 — Step 3 — Deployment (Installation)
 
-### Vérification des versions
+Le SUM installe les mises à jour composant par composant. Vous pouvez suivre la progression en temps réel.
 
-### Tests de fonctionnement
+![HP SUM — Step 3 Deployment en cours](images/4.jpg)
 
-### Journaux système
+---
 
-## Dépannage
+## Étape 7 — Résultats du déploiement
 
-### Problèmes courants
+Une fois le déploiement terminé, un rapport s'affiche avec le statut de chaque composant :
 
-### Procédures de récupération
+- 🟩 **Success, reboot required** — Mise à jour réussie, redémarrage nécessaire
+- 🔴 **Update returned an error** — Erreur lors de la mise à jour (cliquer sur **View Log** pour le détail)
 
-### Contacts support
+![HP SUM — Résultats du déploiement](images/5.jpg)
 
-## Ressources utiles
+> ℹ️ Dans l'exemple ci-dessus, la majorité des composants ont été mis à jour avec succès (firmware système, Smart Array, NIC QLogic, disques durs). Un composant HDD a retourné une erreur — consultez le log pour plus d'informations.
 
-### Documentation officielle HP
+---
 
-### Outils de mise à jour
+## Étape 8 — Redémarrage
 
-### Communauté et forums
+Quittez le SUM, retirez la clé USB et redémarrez le serveur pour activer les nouvelles versions de firmware.
+
+---
+
+## Récapitulatif des étapes
+ 
+| Étape | Action |
+|-------|--------|
+| 1 | Lancer `bootkey.exe` et sélectionner l'ISO depuis `SPP/` |
+| 2 | Booter sur la clé via F11 au démarrage du serveur |
+| 3 | Attendre l'analyse système du SPP |
+| 4 | HP SUM — Step 1 : Inventory automatique |
+| 5 | HP SUM — Step 2 : Valider les composants à mettre à jour |
+| 6 | HP SUM — Step 3 : Déploiement |
+| 7 | Vérifier les résultats et consulter les logs si erreur |
+| 8 | Redémarrer le serveur |
+
+---
+
+*Document basé sur HP ProLiant DL360 G7 — Service Pack for ProLiant G7.0 — HP Smart Update Manager 7.6.2*
